@@ -2,9 +2,15 @@
 
 Meridian BI is an executive B2B SaaS analytics platform backed by a real, in-browser **SQLite WebAssembly (`sql.js`)** relational database. Every KPI, cohort retention cell, channel ROI metric, anomaly alert, and ad-hoc query in the application executes live SQL against a normalized 6-table star schema.
 
+[Live demo](https://ateoim.github.io/meridian-bi-platform/) · [Engineering case study](docs/case-study.md)
+
+Open the Executive Dashboard to see the revenue and retention KPIs. Switch to the SQL Workbench, run a sample query, and inspect the result or export it as CSV. The Data Dictionary shows the source tables and KPI definitions.
+
 > **Dataset Disclosure:** All records in Meridian BI are generated deterministically on startup via a seeded Mulberry32 PRNG (`src/db/seed.ts`) representing a synthetic Australian B2B SaaS & commerce business across 2025–2026 (AUD).
 
 ![Meridian BI Executive KPI Dashboard](./docs/screenshot-desktop.png)
+
+[See the SQL Workbench running a revenue query](docs/screenshot-workflow.webp).
 
 ---
 
@@ -22,7 +28,7 @@ Meridian BI is an executive B2B SaaS analytics platform backed by a real, in-bro
 ```mermaid
 flowchart LR
   Seed["Deterministic PRNG Seed<br/>(src/db/seed.ts)"] --> SQLite["In-Browser SQLite WASM<br/>(sql.js + public/sql-wasm.wasm)"]
-  SQLite --> Guard["Read-Only Guard & Query Runner<br/>(src/db/database.ts)"]
+  SQLite --> Guard["Query-Only SQLite & Workbench<br/>(src/db/database.ts)"]
   Guard --> Queries["Analytical SQL Layer<br/>(CTEs, Window Functions, Cohorts)"]
   Queries --> Dash["Executive KPI Dashboard"]
   Queries --> Cohort["Cohort & Unit Economics"]
