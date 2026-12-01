@@ -138,6 +138,14 @@ describe('Meridian BI — In-Browser SQLite Engine & Analytical Queries', () => 
     expect(res.truncated).toBe(true);
   });
 
+  it('preserves comment markers in strings and permits quoted analytical labels', () => {
+    const result = db.query(`SELECT 'Renewal -- pending' AS [Review; update],
+      '/* review */' AS "Drop-off"; -- trailing comment`);
+
+    expect(result.columns).toEqual(['Review; update', 'Drop-off']);
+    expect(result.rows).toEqual([['Renewal -- pending', '/* review */']]);
+  });
+
   it('computes accurate Executive KPIs (MRR, ARR, NRR, Gross Margin, CAC, LTV:CAC)', () => {
     const kpi = getExecutiveKpis(db);
 

@@ -10,14 +10,13 @@ const FORBIDDEN_KEYWORDS =
 
 /**
  * Strips SQL line comments (-- ...) and block comments (/* ... *\/) as well as
- * string literals so keyword validation cannot be bypassed or falsely triggered.
+ * quoted values and identifiers while preserving SQL token boundaries.
  */
 function stripCommentsAndStrings(sql: string): string {
-  return sql
-    .replace(/--[^\n]*/g, ' ')
-    .replace(/\/\*[\s\S]*?\*\//g, ' ')
-    .replace(/'(?:''|[^'])*'/g, "''")
-    .replace(/"(?:""|[^"])*"/g, '""');
+  return sql.replace(
+    /--[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|'(?:''|[^'])*'|"(?:""|[^"])*"|`(?:``|[^`])*`|\[[^\]]*\]/g,
+    ' ',
+  );
 }
 
 /**
@@ -89,6 +88,7 @@ export class MeridianDB {
     const db = new SQL.Database();
     db.run(SCHEMA_DDL);
     seedDatabase(db);
+    db.run('PRAGMA query_only = ON');
     return new MeridianDB(db);
   }
 
